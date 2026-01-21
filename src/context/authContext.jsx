@@ -11,19 +11,24 @@ export const AuthContextProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // - LOGOUT -
+  // - LOG -
   // EL useCallback ESPERA A QUE SE LLAME A LA FUNCION handleLogout
-  const handleLogout = useCallback(() => {
-    removeToken();
-    setUser(null);
-  }, [])
-
-  // IGUAL:  EL useCallback ESPERA A QUE SE LLAME A LA FUNCION handleSetUser
   const handleSetUser = useCallback((authData) => {
     if (authData.token) {
       setToken(authData.token);
     }
+    if (authData.user) {
+      setUser(authData.user);
+    }
   }, [])
+
+  // - LOGOUT -
+  // IGUAL:  EL useCallback ESPERA A QUE SE LLAME A LA FUNCION handleSetUser
+  const handleLogout = useCallback(() => {
+    removeToken();
+    setUser(null);
+  }, [])
+  
 
   // - VERIFICAMOS SI HAY TOKEN TRAS CARGAR LA PÁGINA -
   useEffect(() => {

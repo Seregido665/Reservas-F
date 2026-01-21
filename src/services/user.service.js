@@ -28,6 +28,6 @@ export const deleteUser = (id) => {
   return apiClient.delete(`/user/${id}`);
 };
 
-export const editUser = (id) => {
-  return apiClient.patch(`/user/${id}`);
+export const editUser = (id, updates) => {
+  return apiClient.patch(`/user/${id}`, updates);
 };

@@ -1,60 +1,65 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { loginUser } from "../services/user.service";
-import Navbar from '../components/navbar'
-import './styles/BookForm.css'
+import Navbar from '../components/navbar';
+import './styles/LoginForm.css';
 
 const LoginForm = () => {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   const [errors, setErrors] = useState({});
-  const [loginData, setFormData] = useState({
+  const [loginData, setLoginData] = useState({
     email: '',
     password: ''
-  })
-
+  });
 
   const handleChange = (e) => {
-    const { name, value } = e.target
-    setFormData(prev => ({
+    const { name, value } = e.target;
+    setLoginData(prev => ({
       ...prev,
       [name]: value
-    }))
-  }
+    }));
+  };
 
   const handleLogin = (e) => {
-    e.preventDefault()
+    e.preventDefault();
 
+    // Validación front
     if (!loginData.email || !loginData.password) {
       setErrors({ general: { message: "Rellena todos los campos" } });
       return;
     }
 
-
     loginUser(loginData)
-          .then(() => {
-            setErrors({});
-            console.log("LOGUEADO")
-            navigate('/userList')
-          })
-          .catch(err => {
-            console.log('ERROR EN EL LOGIN:', err)
-          });
-      };
-    
+      .then(res => {
+        setErrors({});
+        console.log("LOGUEADO:", res.data);
+        // Redirigir tras login
+        navigate('/userList');
+      })
+      .catch(err => {
+        if (err.response?.data?.message) {
+          setErrors({ general: { message: err.response.data.message } });
+        } else {
+          setErrors({ general: { message: "Error desconocido" } });
+        }
+        console.log("ERROR LOGIN:", err);
+      });
+  };
 
   return (
     <div>
-      <Navbar />
-      <div className="book-form-card">
-        <h2 className="form-title">
-          Iniciar Sesion.
-        </h2>
+      {/* <Navbar /> */}
+      <div className="login-card">
+        <h2 className="form-title">Iniciar Sesión</h2>
 
-        <form onSubmit={handleLogin} className="book-form">
-          <div className="form-group">
+        {errors.general && (
+          <div className="text-danger mb-2">{errors.general.message}</div>
+        )}
+
+        <form onSubmit={handleLogin}>
+          <div className="form-group mb-2">
             <input
-              type="text"
-              id="email"
+              type="email"
               name="email"
               value={loginData.email}
               onChange={handleChange}
@@ -62,28 +67,21 @@ const LoginForm = () => {
             />
           </div>
 
-          <div className="form-group">
+          <div className="form-group mb-3">
             <input
-              type="text"
-              id="password"
+              type="password"
               name="password"
               value={loginData.password}
               onChange={handleChange}
-              placeholder="Password"
+              placeholder="Contraseña"
             />
-            {errors.general && (<div className="text-danger text-center mt-3">{errors.general.message}</div>)}
           </div>
 
-          <button 
-            type="submit" 
-            className={`submit-button`}
-          >
-            INICIAR SESIÓN
-          </button>
+          <button type="submit" className="btn-login">INICIAR SESIÓN</button>
         </form>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default LoginForm
+export default LoginForm;
