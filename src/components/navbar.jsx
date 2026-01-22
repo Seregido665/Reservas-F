@@ -9,14 +9,11 @@ const Navbar = () => {
             <Link to={`/`} className="nav-link home">
                 HOME
             </Link>
-            <Link to={`/bookList`} className="nav-link">
-                Libros
+            <Link to={`/spaceList`} className="nav-link">
+                Reservar
             </Link>
-            <Link to={`/libraryList`} className="nav-link">
-                Librerias
-            </Link>
-            <Link to={`/userList`} className="nav-link">
-                Usuarios
+            <Link to={`/profile`} className="nav-link">
+                Perfil
             </Link>
         </nav>
 

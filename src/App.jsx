@@ -1,12 +1,12 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
-import Home from './pages/Home'
-import UserDetail from './pages/UserDetail'
-import UserList from './pages/UserList'
-import SpaceList from './pages/SpaceList'
-import RegisterForm from './pages/RegisterForm'
-import LoginForm from './pages/LoginForm'
+// App.jsx
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import Home from './pages/Home';
+import SpaceList from './pages/SpaceList';
+import RegisterForm from './pages/RegisterForm';
+import LoginForm from './pages/LoginForm';
+import Profile from './pages/Profile';           // ← nuevo import
 import ProtectedRoute from './components/ProtectedRoutes';
-import './App.css'
+import './App.css';
 
 function App() {
   return (
@@ -17,24 +17,20 @@ function App() {
           <Route path="/register" element={<RegisterForm />} />
           <Route path="/login" element={<LoginForm />} />
           <Route path="/SpaceList" element={<SpaceList />} />
-           <Route path="/userList"
-              element={
-                <ProtectedRoute>
-                  <UserList />
-                </ProtectedRoute>
-              }
-            />
-          <Route path="/user/:id"
+          
+          <Route 
+            path="/profile"
             element={
               <ProtectedRoute>
-                <UserDetail />
+                <Profile />
               </ProtectedRoute>
             }
           />
+
         </Routes>
       </div>
     </Router>
-  )
+  );
 }
 
-export default App
+export default App;

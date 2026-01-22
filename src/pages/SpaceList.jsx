@@ -1,18 +1,35 @@
-import { useContext } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import AuthContext from '../context/authContext';
 import SpaceCard from '../components/SpaceCard';
 import Navbar from '../components/navbar';
+import { getSpaces } from '../services/space.service';
 import './styles/BookList.css';
 
 const SpaceList = () => {
-  const { user } = useContext(AuthContext); // <-- aquí tenemos el usuario logueado
+  const { user } = useContext(AuthContext);
+  const [spaces, setSpaces] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  // Suponiendo que estas son las mesas
-  const spaces = [
-    { id: '1', name: 'Mesa 1', type: 'MESA', capacity: 4, active: true },
-    { id: '2', name: 'Mesa 2', type: 'MESA', capacity: 4, active: true },
-    { id: '3', name: 'Mesa 3', type: 'MESA', capacity: 4, active: true },
-  ];
+  useEffect(() => {
+    const fetchSpaces = async () => {
+      try {
+        const response = await getSpaces();
+        console.log("✅ Espacios obtenidos:", response.data); // Debug
+        setSpaces(response.data);
+      } catch (err) {
+        console.error("❌ Error al obtener espacios:", err);
+        setError("Error al cargar los espacios");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchSpaces();
+  }, []);
+
+  if (loading) return <div>Cargando espacios...</div>;
+  if (error) return <div>{error}</div>;
 
   return (
     <div>

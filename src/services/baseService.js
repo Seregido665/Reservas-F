@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { getToken } from '../utils/auth';
 
 const apiClient = axios.create({
   baseURL: 'http://localhost:3000',
@@ -9,7 +10,7 @@ const apiClient = axios.create({
 
 // ✅ Interceptor para añadir el token
 apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token'); // o donde guardes el token
+  const token = getToken(); // o donde guardes el token
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
