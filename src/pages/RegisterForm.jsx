@@ -1,11 +1,14 @@
-import { useState } from 'react';
+import { useState, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { registerUser } from "../services/user.service";
+import ThemeContext from '../context/ThemeContext';
 import Navbar from '../components/navbar';
 import './styles/RegisterForm.css';
 
 const RegisterForm = () => {
   const navigate = useNavigate();
+  const { theme, handleChangeTheme } = useContext(ThemeContext);
+
   const [errors, setErrors] = useState({});
   const [registerData, setRegisterData] = useState({
     name: '',
@@ -24,7 +27,6 @@ const RegisterForm = () => {
   const handleRegistration = (e) => {
     e.preventDefault();
 
-    // Validaciones simples front
     const newErrors = {};
     if (!registerData.name) newErrors.name = { message: "Falta el nombre." };
     if (!registerData.email) newErrors.email = { message: "Falta el email." };
@@ -35,37 +37,39 @@ const RegisterForm = () => {
       return;
     }
 
-    // Enviar solo los campos que necesita el backend
-    const payload = {
-      name: registerData.name,
-      email: registerData.email,
-      password: registerData.password
-    };
-
-    console.log("Enviando datos al backend:", payload);
-
-    registerUser(payload)
+    registerUser(registerData)
       .then(() => {
         setErrors({});
-        navigate('/login'); // Redirige al login tras registrarse
+        console.log("USUARIO REGISTRADO");
+        navigate('/login');
       })
       .catch(err => {
-        // Manejo de errores según lo que devuelva el backend
-        if (err.response?.data?.errors) {
-          setErrors(err.response.data.errors);
-        } else if (err.response?.data?.message) {
-          setErrors({ general: { message: err.response.data.message } });
-        } else {
-          setErrors({ general: { message: "Error desconocido" } });
-        }
+        setErrors(
+          err.response?.data?.errors ||
+          { general: { message: "Error al registrar" } }
+        );
       });
   };
 
   return (
     <div>
-      {/* <Navbar /> */}
+      <div className={`register-container ${theme}`}></div>
+      {/* BOTÓN DE CAMBIO DE TEMA */}
+      <button
+        onClick={handleChangeTheme}
+        style={{
+          marginBottom: '20px',
+          padding: '6px 6px',
+          cursor: 'pointer',
+          color: theme === 'light' ? 'black' : 'white',
+
+        }}
+      >
+        {theme === 'light' ? 'OSCURO' : 'CLARO'}
+      </button>
+
       <div className="register-card">
-        <h2 className="form-title">Registrarse</h2>
+        <h2 className="form-title" style={{ color: theme === 'light' ? 'white' : 'black' }}>Registrarse</h2>
 
         {errors.general && (
           <div className="text-danger mb-2">{errors.general.message}</div>
@@ -104,7 +108,9 @@ const RegisterForm = () => {
             {errors.password && <div className="text-danger">{errors.password.message}</div>}
           </div>
 
-          <button type="submit" className="btn-reg">REGISTRARSE</button>
+          <button type="submit" className="btn-reg">
+            REGISTRARSE
+          </button>
         </form>
       </div>
     </div>

@@ -1,64 +1,64 @@
 import React, { createContext, useCallback, useEffect, useState } from 'react';
 import { getUserProfile } from '../services/user.service';
-import { getToken, setToken, removeToken, isAuthenticated } from '../utils/auth';
-
-// --- CONTEXTO DE AUTENTIFICACIÓN ---
-// -- IMPORTAMOS LAS FUNCIONES D ELOS TOKEN PARA TRABAJAR CON ELLAS --
+import { getToken, setToken, removeToken } from '../utils/auth';
 
 const AuthContext = createContext();
 
 export const AuthContextProvider = ({ children }) => {
   const [user, setUser] = useState(null);
+  const [token, setTokenState] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // - LOG -
-  // EL useCallback ESPERA A QUE SE LLAME A LA FUNCION handleLogout
+  // --- Establecer usuario y token al login ---
   const handleSetUser = useCallback((authData) => {
     if (authData.token) {
-      setToken(authData.token);
+      setToken(authData.token);        // Guarda en localStorage
+      setTokenState(authData.token);   // Guarda en estado
     }
     if (authData.user) {
       setUser(authData.user);
     }
-  }, [])
+  }, []);
 
-  // - LOGOUT -
-  // IGUAL:  EL useCallback ESPERA A QUE SE LLAME A LA FUNCION handleSetUser
+  // --- Logout ---
   const handleLogout = useCallback(() => {
     removeToken();
+    setTokenState(null);
     setUser(null);
-  }, [])
-  
-
-  // - VERIFICAMOS SI HAY TOKEN TRAS CARGAR LA PÁGINA -
-  useEffect(() => {
-    const token = getToken();
-
-    if (token && isAuthenticated()) {
-      getUserProfile()
-        .then((profileData) => {
-          setUser(profileData);
-        })
-        .catch((error) => {
-          console.error('Error fetching profile data:', error);
-          removeToken();
-          setUser(null);
-        })
-        .finally(() => {
-          setLoading(false);
-        });
-    } else {
-      console.log('hola no hay token o está expirado')
-      removeToken();
-    }
   }, []);
+
+  // --- Al cargar la app, comprobamos si hay token ---
+  useEffect(() => {
+    const checkToken = async () => {
+      const storedToken = getToken();
+      if (storedToken) {
+        setTokenState(storedToken); // ✅ Esto ya no causa warning
+        try {
+          const profileData = await getUserProfile(storedToken);
+          setUser(profileData);
+        } catch (err) {
+          console.error('Error fetching profile data:', err);
+          handleLogout();
+        } finally {
+          setLoading(false);
+        }
+      } else {
+        setLoading(false);
+      }
+    };
+
+    checkToken(); // Ejecutamos la función asíncrona
+  }, [handleLogout]);
+
+  const isAuthenticated = !!token && !!user;
 
   return (
     <AuthContext.Provider value={{
       user,
+      token,
       handleSetUser,
       handleLogout,
-      isAuthenticated: isAuthenticated(),
+      isAuthenticated,
       loading
     }}>
       {children}

@@ -83,3 +83,15 @@ button:hover {
   font-size: 0.9rem;
   text-align: left;
 }
+
+.register-container {
+  height: 20px;
+}
+.register-container.light {
+  background-color: #f2f2f2;
+}
+
+.register-container.dark {
+  background-color: #1a1a1a;
+}
+
