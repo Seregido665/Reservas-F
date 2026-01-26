@@ -10,8 +10,8 @@ const SpaceCard = ({
   reservation = null,
   isReservationView = false,
   onCancelSuccess = () => {},
-  onDeleteSuccess = () => {},    // ← Nueva prop para notificar eliminación
-  onReactivateSuccess = () => {} // ← Nueva prop para notificar reactivación
+  onDeleteSuccess = () => {},    
+  onReactivateSuccess = () => {} 
 }) => {
   const navigate = useNavigate();
   const [date, setDate] = useState("");
@@ -63,56 +63,28 @@ const SpaceCard = ({
   const handleCancel = async () => {
     if (!reservation?.id) return;
 
-    if (!window.confirm("¿Estás seguro de que quieres cancelar esta reserva?")) {
-      return;
-    }
-
     try {
       await cancelReservation(reservation.id);
       setMessage("Reserva cancelada con éxito");
-      setIsCancelled(true);  // ← Actualiza estado local para mostrar botones nuevos
+      setIsCancelled(true);  
       onCancelSuccess(reservation.id);
     } catch (err) {
-      console.error("Error completo al cancelar:", err);
-      console.log("Response del backend:", err.response?.data);
-      console.log("Status:", err.response?.status);
-      
-      let errorMsg = "Error al cancelar la reserva. Intenta de nuevo.";
-      
-      if (err.response) {
-        if (err.response.status === 403) {
-          errorMsg = "No tienes permiso para cancelar esta reserva (¿es tuya?)";
-        } else if (err.response.status === 404) {
-          errorMsg = "La reserva ya no existe o no se encontró";
-        } else if (err.response.status === 400) {
-          errorMsg = err.response.data?.message || "Datos inválidos";
-        } else if (err.response.status >= 500) {
-          errorMsg = "Error en el servidor. Contacta al soporte o intenta más tarde.";
-        } else {
-          errorMsg = err.response.data?.message || errorMsg;
-        }
-      }
-      
-      setMessage(errorMsg);
+      setMessage(err);
     }
   };
 
   const handleReactivate = async () => {
-    if (!reservation?.id) return;
-
     try {
       await reactivateReservation(reservation.id);
       setMessage("Reserva reactivada con éxito");
-      setIsCancelled(false);  // ← Vuelve al estado normal
+      setIsCancelled(false);  
       onReactivateSuccess(reservation.id);
     } catch (err) {
-      setMessage(err.response?.data?.message || "Error al reactivar la reserva");
+      setMessage(err.response?.data?.message);
     }
   };
 
   const handleDelete = async () => {
-    if (!reservation?.id) return;
-
     if (!window.confirm("¿Estás seguro de que quieres eliminar esta reserva permanentemente?")) {
       return;
     }
@@ -120,7 +92,7 @@ const SpaceCard = ({
     try {
       await deleteReservation(reservation.id);
       setMessage("Reserva eliminada con éxito");
-      onDeleteSuccess(reservation.id);  // ← Notifica al padre para remover de la lista
+      onDeleteSuccess(reservation.id); 
     } catch (err) {
       setMessage(err.response?.data?.message || "Error al eliminar la reserva");
     }
@@ -137,13 +109,12 @@ const SpaceCard = ({
 
   return (
     <div className="space-card">
-      <h3>{space.name}</h3>
-      <p>Tipo: {space.type}</p>
+      <h3>Tipo: {space.type}</h3>
       <p>Capacidad: {space.capacity}</p>
       <p>Estado: {space.active ? "Activa" : "Inactiva"}</p>
 
       {isReservationView && reservation ? (
-        // Modo VISTA (en perfil)
+        // --- EN PERFIL ---
         <div className="reservation-info">
           <p><strong>Fecha:</strong> {displayDate}</p>
           <p><strong>Horario:</strong> {displayStart} - {displayEnd}</p>
@@ -179,7 +150,7 @@ const SpaceCard = ({
           </p>}
         </div>
       ) : (
-        // Modo CREAR RESERVA (en lista de espacios)
+        // --- VISTA RESERVAS ---
         <div className="reservation-form">
           <label>
             Fecha:

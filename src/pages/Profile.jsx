@@ -1,10 +1,9 @@
-// src/pages/Profile.jsx
 import { useContext, useEffect, useState } from 'react';
 import AuthContext from '../context/authContext';
-import { getMyReservations } from '../services/reserva.service'; // ← este es getMyReservations
+import { getMyReservations } from '../services/reserva.service'; 
 import SpaceCard from '../components/SpaceCard';
 import Navbar from '../components/navbar';
-//import './styles/Profile.css'; // puedes crear este archivo si quieres estilos
+import './styles/Profile.css';
 
 const Profile = () => {
   const { user } = useContext(AuthContext);
@@ -54,40 +53,38 @@ const Profile = () => {
   }
 
   return (
-    <div className="profile-page">
-      <Navbar />
-      <header>
-        <h1>Mi Perfil</h1>
-        <p>Bienvenid@, {user.name || user.email}</p>
-      </header>
+  <div className="profile-page">
+    <Navbar />
+    <section className="reservations-section pt-5">
+      <h2 className="pt-4">Mis Reservas</h2>
 
-      <section className="reservations-section">
-        <h2>Mis Reservas</h2>
+      {loading && <div className="loading-message">Cargando tus reservas...</div>}
+      {error && <div className="error-message">{error}</div>}
 
-        {loading && <p>Cargando tus reservas...</p>}
-        {error && <p className="error">{error}</p>}
-
-        {!loading && !error && reservations.length === 0 && (
-          <p>Aún no tienes ninguna reserva.</p>
-        )}
-
-        <div className="reservations-grid">
-          {reservations.map((reservation) => (
-            <SpaceCard
-              key={reservation.id}
-              space={reservation.space}           // el espacio populado
-              reservation={reservation}           // pasamos la reserva completa
-              isReservationView={true}            // activamos modo vista
-              user={user}
-              onCancelSuccess={handleCancelSuccess}
-              onReactivateSuccess={handleReactivateSuccess}
-              onDeleteSuccess={handleDeleteSuccess}
-            />
-          ))}
+      {!loading && !error && reservations.length === 0 && (
+        <div className="no-reservations">
+          Aún no tienes ninguna reserva.<br />
+          ¡Explora los espacios y reserva tu próximo turno!
         </div>
-      </section>
-    </div>
-  );
+      )}
+
+      <div className="reservations-grid">
+        {reservations.map((reservation) => (
+          <SpaceCard
+            key={reservation.id}
+            space={reservation.space}
+            reservation={reservation}
+            isReservationView={true}
+            user={user}
+            onCancelSuccess={handleCancelSuccess}
+            onReactivateSuccess={handleReactivateSuccess}
+            onDeleteSuccess={handleDeleteSuccess}
+          />
+        ))}
+      </div>
+    </section>
+  </div>
+);
 };
 
 export default Profile;

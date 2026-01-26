@@ -2,10 +2,12 @@ import { useState, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { loginUser } from "../services/user.service";
 import AuthContext from '../context/authContext';
+import ThemeContext from '../context/ThemeContext';
 import './styles/LoginForm.css';
 
 const LoginForm = () => {
   const navigate = useNavigate();
+  const { theme, handleChangeTheme } = useContext(ThemeContext);
   const { handleSetUser } = useContext(AuthContext);
 
   const [errors, setErrors] = useState({});
@@ -47,38 +49,54 @@ const LoginForm = () => {
   };
 
   return (
-    <div className="login-card">
-      <h2 className="form-title">Iniciar Sesión</h2>
+    <div  className="total">
+      <div className={`register-container ${theme}`}></div>
+      {/* BOTÓN DE CAMBIO DE TEMA */}
+      <button
+        onClick={handleChangeTheme}
+        style={{
+          marginBottom: '20px',
+          padding: '6px 6px',
+          cursor: 'pointer',
+          color: theme === 'light' ? 'black' : 'white',
 
-      {errors.general && (
-        <div className="text-danger mb-2">{errors.general.message}</div>
-      )}
+        }}
+      >
+        {theme === 'light' ? 'OSCURO' : 'CLARO'}
+      </button>
 
-      <form onSubmit={handleLogin}>
-        <div className="form-group mb-2">
-          <input
-            type="email"
-            name="email"
-            value={loginData.email}
-            onChange={handleChange}
-            placeholder="Correo"
-          />
-        </div>
+      <div className="login-card">
+        <h2 className="form-title">Iniciar Sesión</h2>
+        {errors.general && (
+          <div className="text-danger mb-2">{errors.general.message}</div>
+        )}
 
-        <div className="form-group mb-3">
-          <input
-            type="password"
-            name="password"
-            value={loginData.password}
-            onChange={handleChange}
-            placeholder="Contraseña"
-          />
-        </div>
+        <form onSubmit={handleLogin}>
+          <div className="form-group mb-2">
+            <input
+              type="email"
+              name="email"
+              value={loginData.email}
+              onChange={handleChange}
+              placeholder="Correo"
+            />
+          </div>
 
-        <button type="submit" className="btn-login">
-          INICIAR SESIÓN
-        </button>
-      </form>
+          <div className="form-group mb-3">
+            <input
+              type="password"
+              name="password"
+              value={loginData.password}
+              onChange={handleChange}
+              placeholder="Contraseña"
+            />
+          </div>
+
+          <button type="submit" className="btn-login">
+            INICIAR SESIÓN
+          </button>
+        </form>
+      </div>
     </div>
   );
 };

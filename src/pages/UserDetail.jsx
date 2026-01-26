@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import Navbar from '../components/navbar'
-import './styles/BookDetail.css'
 import { getUserById } from '../services/user.service'
 import { useParams } from 'react-router-dom';
 

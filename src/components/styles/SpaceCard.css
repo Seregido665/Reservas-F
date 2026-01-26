@@ -11,6 +11,7 @@
   align-items: flex-start;
 }
 
+
 .space-card h3 {
   margin: 0 0 8px 0;
   font-size: 1.3rem;
@@ -74,6 +75,7 @@
   cursor: pointer;
   transition: all 0.2s;
   margin-top: 12px;
+  width: 100%;
 }
 
 .cancel-button.active {
@@ -100,4 +102,24 @@
 
 .reservation-message.error {
   color: #e63946;
+}
+
+.space-card {
+  background-color: #1a1f2e;     /* un poco más oscuro y con matiz azul-gris */
+  border: 1px solid #2d3748;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.space-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(0,0,0,0.45);
+}
+
+/* Mensajes más legibles */
+.reservation-message.success {
+  color: #34d399;
+}
+
+.reservation-message.error {
+  color: #f87171;
 }

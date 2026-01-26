@@ -2,7 +2,6 @@ import { useState, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { registerUser } from "../services/user.service";
 import ThemeContext from '../context/ThemeContext';
-import Navbar from '../components/navbar';
 import './styles/RegisterForm.css';
 
 const RegisterForm = () => {
@@ -52,7 +51,7 @@ const RegisterForm = () => {
   };
 
   return (
-    <div>
+    <div className="total">
       <div className={`register-container ${theme}`}></div>
       {/* BOTÓN DE CAMBIO DE TEMA */}
       <button
@@ -69,7 +68,7 @@ const RegisterForm = () => {
       </button>
 
       <div className="register-card">
-        <h2 className="form-title" style={{ color: theme === 'light' ? 'white' : 'black' }}>Registrarse</h2>
+        <h2 className="form-title">Registrarse</h2>
 
         {errors.general && (
           <div className="text-danger mb-2">{errors.general.message}</div>

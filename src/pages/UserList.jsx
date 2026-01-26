@@ -1,6 +1,5 @@
 import UserCard from '../components/UserCard'
 import Navbar from '../components/navbar'
-import './styles/BookList.css'
 import { Link } from 'react-router-dom'
 
 const UserList = () => {
